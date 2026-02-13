@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GZCLP">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="GZCLP Linear Progression Workout Tracker">
+<title>GZCLP Tracker</title>
+
+<!-- Inline manifest as data URI for self-contained PWA -->
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiR1pDTFAgVHJhY2tlciIsInNob3J0X25hbWUiOiJHWkNMUCIsImRlc2NyaXB0aW9uIjoiR1pDTFAgTGluZWFyIFByb2dyZXNzaW9uIFdvcmtvdXQgVHJhY2tlciIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMGQxMTE3IiwidGhlbWVfY29sb3IiOiIjMGQxMTE3IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDUxMiA1MTInPjxyZWN0IHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJyByeD0nOTYnIGZpbGw9JyMwZDExMTcnLz48dGV4dCB4PSc1MCUnIHk9JzU1JScgZm9udC1mYW1pbHk9J21vbm9zcGFjZScgZm9udC1zaXplPScxNjAnIGZvbnQtd2VpZ2h0PSc5MDAnIGZpbGw9JyNmMGM2NzQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGRvbWluYW50LWJhc2VsaW5lPSdtaWRkbGUnPkdaPC90ZXh0Pjwvc3ZnPiIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+
+<!-- Apple touch icon as inline SVG data URI -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230d1117'/><text x='50%25' y='55%25' font-family='monospace' font-size='160' font-weight='900' fill='%23f0c674' text-anchor='middle' dominant-baseline='middle'>GZ</text></svg>">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d1117; --bg2: #161b22; --border: #21262d; --border2: #30363d;
+    --text: #e6edf3; --text2: #c9d1d9; --text3: #8b949e; --text4: #484f58;
+    --gold: #f0c674; --blue: #4e8cda; --green: #56a764; --green2: #238636;
+    --red: #e5534b; --orange: #d4873b; --purple: #b392f0;
+    --ff: 'IBM Plex Mono', 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { background: var(--bg); }
+  body {
+    font-family: var(--ff); background: var(--bg); color: var(--text2);
+    -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+    padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    overscroll-behavior: none;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .page { max-width: 480px; margin: 0 auto; padding: 0 16px 80px; min-height: 100vh; }
+  .btn-primary {
+    width: 100%; padding: 12px 0; background: var(--green2); color: #fff;
+    border: none; border-radius: 8px; font-size: 13px; font-weight: 700;
+    font-family: var(--ff); cursor: pointer;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-sec {
+    padding: 10px 16px; background: transparent; color: var(--text3);
+    border: 1px solid var(--border2); border-radius: 8px; font-size: 12px;
+    font-family: var(--ff); cursor: pointer;
+  }
+  .btn-back {
+    background: none; border: 1px solid var(--border2); color: var(--text3);
+    padding: 6px 10px; border-radius: 6px; font-size: 14px; font-family: var(--ff); cursor: pointer;
+  }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700; color: #fff;
+    padding: 2px 6px; border-radius: 3px; text-align: center; flex-shrink: 0;
+  }
+  .sec-title {
+    font-size: 11px; font-weight: 700; color: var(--text4); letter-spacing: 0.1em;
+    text-transform: uppercase; margin: 0 0 8px;
+  }
+  .next-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold);
+    background: rgba(240,198,116,0.1); padding: 2px 8px; border-radius: 3px;
+  }
+  .next-card {
+    background: linear-gradient(145deg, var(--bg2), #1c2333);
+    border: 1px solid var(--border2); border-radius: 10px; padding: 18px 18px 22px; margin-bottom: 16px;
+  }
+  .ex-block {
+    background: var(--bg2); border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 14px; margin-bottom: 10px;
+  }
+  .result-box {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; margin-top: 12px;
+  }
+  .fail-dot {
+    font-size: 8px; font-weight: 600; color: var(--red);
+    background: rgba(229,83,75,0.12); padding: 1px 5px; border-radius: 3px;
+  }
+  .set-btn {
+    width: 46px; height: 46px; border-radius: 8px; border: 2px solid var(--border2);
+    background: var(--bg2); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: var(--text4); user-select: none;
+    transition: all 0.15s ease; font-family: var(--ff); cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .set-btn.done { background: #1a2a1a; border-color: var(--green); color: var(--green); }
+  .set-btn.fail { background: #2a1a1a; border-color: var(--red); color: var(--red); }
+  .set-btn.amrap-done { background: #1a2a1a; border-color: var(--gold); color: var(--gold); font-size: 16px; }
+  .set-btn.pressing { background: #1e2a3a; border-color: var(--blue); }
+  .popup-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);
+    z-index: 99; display: flex; align-items: center; justify-content: center;
+  }
+  .popup-card {
+    background: #21262d; border: 1px solid var(--text4); border-radius: 12px;
+    padding: 16px; width: 200px; box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ── Storage (localStorage for standalone) ───────────────────
+const STORAGE_KEY = "gzclp-state-v2";
+function loadState() {
+  try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : null; } catch { return null; }
+}
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) { console.error("Save failed:", e); }
+}
+
+// ── Constants ───────────────────────────────────────────────
+const LIFTS = ["Squat", "Bench", "OHP", "Deadlift"];
+const WORKOUTS = [
+  { id: "A1", t1: "Squat", t2: "Bench", t3: "Pull-ups" },
+  { id: "B1", t1: "OHP", t2: "Deadlift", t3: "DB Row" },
+  { id: "A2", t1: "Bench", t2: "Squat", t3: "Pull-ups" },
+  { id: "B2", t1: "Deadlift", t2: "OHP", t3: "DB Row" },
+];
+const T1_STAGES = [
+  { label: "5×3+", sets: 5, reps: 3, minTotal: 15 },
+  { label: "6×2+", sets: 6, reps: 2, minTotal: 12 },
+  { label: "10×1+", sets: 10, reps: 1, minTotal: 10 },
+];
+const T2_STAGES = [
+  { label: "3×10", sets: 3, reps: 10, minTotal: 30 },
+  { label: "3×8", sets: 3, reps: 8, minTotal: 24 },
+  { label: "3×6", sets: 3, reps: 6, minTotal: 18 },
+];
+const INCREMENT = { Squat: 10, Deadlift: 10, Bench: 5, OHP: 5 };
+const LIFT_COLORS = { Squat: "#d95f4e", Bench: "#4a8fe7", OHP: "#e8a838", Deadlift: "#5cb85c" };
+
+function estimate1RM(w, r) { if (!w || w <= 0) return 0; if (r <= 1) return w; return Math.round(w * (1 + r / 30)); }
+function estimate5RM(w, r) { if (!w || w <= 0) return 0; return Math.round(estimate1RM(w, r) / (1 + 5/30)); }
+function t1Start(rm) { return Math.round(rm * 0.85 / 5) * 5; }
+function t2Start(rm) { return Math.round(rm * 0.6 / 5) * 5; }
+function roundTo5(n) { return Math.round(n / 5) * 5; }
+function fmtDate(d) { return new Date(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+function fmtDateLong(d) { return new Date(d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
+
+const DEFAULT_STATE = {
+  setupDone: false, workoutIndex: 0,
+  fiveRM: { Squat: 0, Bench: 0, OHP: 0, Deadlift: 0 },
+  t1: { Squat: { weight: 0, stage: 0 }, Bench: { weight: 0, stage: 0 }, OHP: { weight: 0, stage: 0 }, Deadlift: { weight: 0, stage: 0 } },
+  t2: { Squat: { weight: 0, stage: 0 }, Bench: { weight: 0, stage: 0 }, OHP: { weight: 0, stage: 0 }, Deadlift: { weight: 0, stage: 0 } },
+  t3: { "Pull-ups": { weight: 0 }, "DB Row": { weight: 30 } },
+  history: [], startDate: null, activeSession: null,
+};
+
+function generateSchedule(startDate, count) {
+  const dates = [], targetDays = [2, 4, 6];
+  let c = new Date(startDate);
+  while (!targetDays.includes(c.getDay())) c.setDate(c.getDate() + 1);
+  for (let i = 0; i < count; i++) {
+    dates.push(new Date(c));
+    do { c.setDate(c.getDate() + 1); } while (!targetDays.includes(c.getDay()));
+  }
+  return dates;
+}
+
+// ── Minimal Reactive Framework ──────────────────────────────
+let appState = null;
+let currentView = "home";
+let popupState = null; // { setIndex, tierId, isAmrap }
+let sessionReps = { t1R: null, t2R: null, t3R: null };
+let confirmingFinish = false;
+let setupStep = 0;
+let setupRMs = { Squat: 212, Bench: 149, OHP: 86, Deadlift: 234 };
+
+function setState(s) { appState = s; saveState(s); render(); }
+function setView(v) { currentView = v; confirmingFinish = false; popupState = null; render(); }
+
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'style' && typeof v === 'object') {
+        Object.assign(el.style, v);
+      } else if (k.startsWith('on')) {
+        el.addEventListener(k.slice(2).toLowerCase(), v);
+      } else if (k === 'className') {
+        el.className = v;
+      } else if (k === 'innerHTML') {
+        el.innerHTML = v;
+      } else {
+        el.setAttribute(k, v);
+      }
+    }
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  return el;
+}
+
+function svg(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.firstElementChild;
+}
+
+// ── Sparkline ───────────────────────────────────────────────
+function buildSparkline(data, color, width = 120, height = 32) {
+  if (!data || data.length < 2) return h('div');
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const padY = 3, usableH = height - padY * 2;
+  const stepX = width / (data.length - 1);
+  const pts = data.map((v, i) => ({ x: i * stepX, y: padY + usableH - ((v - min) / range) * usableH }));
+  let path = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const cpx = (pts[i-1].x + pts[i].x) / 2;
+    path += ` C ${cpx} ${pts[i-1].y}, ${cpx} ${pts[i].y}, ${pts[i].x} ${pts[i].y}`;
+  }
+  const fill = path + ` L ${pts[pts.length-1].x} ${height} L ${pts[0].x} ${height} Z`;
+  const id = 'sg' + color.replace('#','');
+  return svg(`<svg width="${width}" height="${height}" style="display:block">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
+    </linearGradient></defs>
+    <path d="${fill}" fill="url(#${id})"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="${pts[pts.length-1].x}" cy="${pts[pts.length-1].y}" r="2.5" fill="${color}"/>
+  </svg>`);
+}
+
+// ── 5RM Trends ──────────────────────────────────────────────
+function buildFiveRMTrends() {
+  const series = {};
+  LIFTS.forEach(lift => {
+    const initial = appState.fiveRM[lift];
+    const entries = appState.history.filter(h => h.t1.lift === lift);
+    const pts = [initial];
+    let hwm = initial;
+    entries.forEach(e => {
+      const amrap = e.t1.reps[e.t1.reps.length - 1];
+      const calc = amrap ? estimate5RM(e.t1.weight, amrap) : null;
+      if (!e.t1.pass) {
+        if (calc !== null) { hwm = Math.min(hwm, calc); pts.push(calc); }
+        else pts.push(pts[pts.length - 1]);
+      } else {
+        if (calc !== null && calc > hwm) { hwm = calc; pts.push(calc); }
+        else pts.push(hwm);
+      }
+    });
+    series[lift] = pts;
+  });
+  const hasData = LIFTS.some(l => series[l].length > 1);
+  if (!hasData) return h('div');
+
+  const cards = LIFTS.map(lift => {
+    const pts = series[lift], color = LIFT_COLORS[lift];
+    const current = pts[pts.length - 1], delta = current - pts[0];
+    return h('div', { style: { backgroundColor: '#0d1117', borderRadius: '8px', padding: '10px 10px 8px' } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
+        h('span', { style: { fontSize: '10px', fontWeight: 700, color, letterSpacing: '0.04em' } }, lift),
+        h('span', { style: { fontSize: '16px', fontWeight: 800, color: '#e6edf3' } },
+          current + '', h('span', { style: { fontSize: '9px', fontWeight: 500, color: '#484f58' } }, ' lbs')
+        )
+      ),
+      pts.length > 1 ? buildSparkline(pts, color) : h('div', { style: { fontSize: '9px', color: '#484f58', marginTop: '2px' } }, 'Starting value'),
+      pts.length > 1 ? h('div', { style: { fontSize: '9px', color: delta > 0 ? '#56a764' : delta < 0 ? '#e5534b' : '#484f58', textAlign: 'right' } },
+        delta !== 0 ? (delta > 0 ? '+' : '') + delta + ' lbs' : '—'
+      ) : null
+    );
+  });
+
+  return h('div', { style: { backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '16px', marginBottom: '16px' } },
+    h('h3', { className: 'sec-title' }, '5RM PROGRESSION'),
+    h('p', { style: { fontSize: '10px', color: '#484f58', margin: '0 0 12px' } }, 'Calculated from T1 AMRAP sets · Only decreases on failures'),
+    h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' } }, ...cards)
+  );
+}
+
+// ── Popup for entering reps ─────────────────────────────────
+function showPopup(tierId, setIndex, isAmrap) {
+  popupState = { tierId, setIndex, isAmrap };
+  render();
+}
+
+function renderPopup() {
+  if (!popupState) return null;
+  const inputId = 'popup-input';
+  const submit = () => {
+    const v = Number(document.getElementById(inputId).value);
+    if (v >= 0 && document.getElementById(inputId).value !== '') {
+      const key = popupState.tierId + 'R';
+      sessionReps[key][popupState.setIndex] = v;
+      popupState = null;
+      saveSession();
+      render();
+    }
+  };
+  return h('div', { className: 'popup-overlay', onClick: (e) => { if (e.target === e.currentTarget) { popupState = null; render(); } } },
+    h('div', { className: 'popup-card' },
+      h('div', { style: { fontSize: '11px', color: '#8b949e', textAlign: 'center', marginBottom: '8px' } },
+        popupState.isAmrap ? 'Reps completed' : 'Actual reps'),
+      h('input', {
+        id: inputId, type: 'number', inputMode: 'numeric',
+        style: { width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #484f58',
+          backgroundColor: '#0d1117', color: '#e6edf3', fontSize: '22px', fontWeight: 700,
+          fontFamily: 'var(--ff)', textAlign: 'center', outline: 'none', boxSizing: 'border-box' },
+        onKeydown: (e) => { if (e.key === 'Enter') submit(); }
+      }),
+      h('div', { style: { display: 'flex', gap: '6px', marginTop: '10px' } },
+        h('button', { className: 'btn-sec', style: { flex: 1 }, onClick: () => { popupState = null; render(); } }, 'Cancel'),
+        h('button', { className: 'btn-primary', style: { flex: 1, padding: '8px 0' }, onClick: submit }, 'OK')
+      )
+    )
+  );
+  // After render, focus the input
+}
+
+function saveSession() {
+  appState.activeSession = { t1R: sessionReps.t1R, t2R: sessionReps.t2R, t3R: sessionReps.t3R };
+  saveState(appState);
+}
+
+// ── Set Button Builder ──────────────────────────────────────
+function buildSetBtn(tierId, index, value, target, isAmrap, totalSets) {
+  let cls = 'set-btn';
+  let text = String(target);
+  const isDone = value !== null;
+  const isFail = isDone && !isAmrap && value < target;
+
+  if (isDone) {
+    if (isAmrap) { cls += ' amrap-done'; text = String(value); }
+    else if (isFail) { cls += ' fail'; text = String(value); }
+    else { cls += ' done'; text = '✓'; }
+  }
+
+  let pressTimer = null;
+  let pressStart = 0;
+
+  const btn = h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' } },
+    h('div', { className: cls,
+      onPointerdown: (e) => {
+        if (isDone && !isAmrap) return;
+        if (isAmrap && isDone) { showPopup(tierId, index, true); return; }
+        pressStart = Date.now();
+        btn.querySelector('.set-btn').classList.add('pressing');
+        pressTimer = setTimeout(() => {
+          btn.querySelector('.set-btn').classList.remove('pressing');
+          showPopup(tierId, index, isAmrap);
+        }, 500);
+      },
+      onPointerup: () => {
+        if (pressTimer) clearTimeout(pressTimer);
+        const el = btn.querySelector('.set-btn');
+        if (el) el.classList.remove('pressing');
+        if (Date.now() - pressStart < 500 && pressStart > 0) {
+          if (isAmrap) { showPopup(tierId, index, true); }
+          else if (value === null) {
+            sessionReps[tierId + 'R'][index] = target;
+            saveSession(); render();
+          }
+        }
+        pressStart = 0;
+      },
+      onPointerleave: () => {
+        if (pressTimer) clearTimeout(pressTimer);
+        const el = btn.querySelector('.set-btn');
+        if (el) el.classList.remove('pressing');
+        pressStart = 0;
+      }
+    }, text),
+    isAmrap
+      ? h('span', { style: { fontSize: '7px', fontWeight: 700, color: 'var(--gold)', letterSpacing: '0.1em' } }, 'AMRAP')
+      : isDone && isFail
+        ? h('span', { style: { fontSize: '7px', fontWeight: 600, color: 'var(--red)' } }, 'MISS')
+        : h('span', { style: { fontSize: '8px', color: isDone ? 'var(--green)' : 'var(--text4)' } }, 'S' + (index + 1))
+  );
+  return btn;
+}
+
+// ── Exercise Block ──────────────────────────────────────────
+function buildExBlock(tierId, label, lift, scheme, weight, reps, stageObj, color) {
+  const total = reps.reduce((s, r) => s + (r || 0), 0);
+  const allFilled = reps.every(r => r !== null);
+  const stages = tierId === 't1' ? T1_STAGES : T2_STAGES;
+  const targetPerSet = tierId === 't3' ? 15 : stages[stageObj?.stage || 0]?.reps;
+  const isAmrapTier = tierId === 't1' || tierId === 't3';
+
+  const btns = reps.map((r, i) => {
+    const isLast = i === reps.length - 1;
+    return buildSetBtn(tierId, i, r, targetPerSet, isLast && isAmrapTier, reps.length);
+  });
+
+  return h('div', { className: 'ex-block', style: { borderLeftColor: color } },
+    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' } },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        h('span', { className: 'badge', style: { backgroundColor: color } }, label),
+        h('span', { style: { fontSize: '15px', fontWeight: 700, color: 'var(--text)' } }, lift)
+      ),
+      h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' } },
+        h('span', { style: { fontSize: '12px', color: 'var(--text3)', fontWeight: 600 } }, scheme),
+        h('span', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--gold)' } }, weight === 0 ? 'BW' : String(weight))
+      )
+    ),
+    h('div', { style: { fontSize: '10px', color: 'var(--text4)', marginBottom: '8px' } },
+      tierId !== 't2' ? 'Tap to complete · Long press to enter reps' : 'Tap to complete · Long press if you missed reps'),
+    h('div', { style: { display: 'flex', gap: '6px', alignItems: 'flex-start', flexWrap: 'wrap' } },
+      ...btns,
+      allFilled ? h('div', { style: { fontSize: '14px', fontWeight: 700, color: 'var(--text3)', marginLeft: '8px', alignSelf: 'center' } }, '= ' + total) : null
+    )
+  );
+}
+
+// ── Views ───────────────────────────────────────────────────
+function renderSetup() {
+  const computed = {};
+  LIFTS.forEach(l => { computed[l] = { e1RM: estimate1RM(setupRMs[l], 5), t1: t1Start(setupRMs[l]), t2: t2Start(setupRMs[l]) }; });
+
+  const wrap = h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '16px' } });
+
+  if (setupStep === 0) {
+    const inputs = LIFTS.map(lift =>
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
+        h('label', { style: { fontSize: '14px', fontWeight: 600, color: 'var(--text)' } }, lift),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+          h('input', {
+            type: 'number', inputMode: 'numeric', value: String(setupRMs[lift] || ''),
+            style: { width: '80px', padding: '8px 6px', borderRadius: '6px', border: '1px solid var(--border2)',
+              backgroundColor: 'var(--bg)', color: 'var(--gold)', fontSize: '16px', fontWeight: 700,
+              fontFamily: 'var(--ff)', textAlign: 'center', outline: 'none' },
+            onInput: (e) => { setupRMs[lift] = Number(e.target.value) || 0; }
+          }),
+          h('span', { style: { fontSize: '12px', color: 'var(--text4)', fontWeight: 600 } }, '× 5')
+        )
+      )
+    );
+
+    wrap.appendChild(h('div', { style: { maxWidth: '400px', width: '100%', backgroundColor: 'var(--bg2)', border: '1px solid var(--border2)', borderRadius: '12px', padding: '24px' } },
+      h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '2px' } },
+        h('h1', { style: { fontSize: '26px', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.1em', margin: 0 } }, 'GZCLP'),
+        h('span', { style: { fontSize: '11px', color: 'var(--text4)' } }, 'v2')
+      ),
+      h('p', { style: { fontSize: '13px', color: 'var(--text3)', margin: '0 0 4px' } }, 'Enter your estimated 5-rep maxes'),
+      h('p', { style: { fontSize: '11px', color: 'var(--text4)', lineHeight: 1.5, margin: '0 0 18px' } },
+        "Don't need to be tested — your best guess at a hard set of 5 today. Everything is calculated from here."),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' } }, ...inputs),
+      h('button', { className: 'btn-primary', onClick: () => { setupStep = 1; render(); } }, 'Review Starting Weights →')
+    ));
+  } else {
+    const rows = LIFTS.map(lift =>
+      h('div', { style: { display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1fr', gap: '4px', padding: '6px 0', borderBottom: '1px solid var(--border)' } },
+        h('div', { style: { fontSize: '13px', fontWeight: 600, color: 'var(--text)' } }, lift),
+        h('div', { style: { fontSize: '14px', fontWeight: 700, textAlign: 'center', color: 'var(--gold)' } }, String(setupRMs[lift])),
+        h('div', { style: { fontSize: '14px', fontWeight: 700, textAlign: 'center', color: 'var(--purple)' } }, String(computed[lift].e1RM)),
+        h('div', { style: { fontSize: '14px', fontWeight: 700, textAlign: 'center', color: '#79c0ff' } }, String(computed[lift].t1)),
+        h('div', { style: { fontSize: '14px', fontWeight: 700, textAlign: 'center', color: '#7ee787' } }, String(computed[lift].t2))
+      )
+    );
+
+    const finish = () => {
+      const t1 = {}, t2 = {};
+      LIFTS.forEach(l => { t1[l] = { weight: computed[l].t1, stage: 0 }; t2[l] = { weight: computed[l].t2, stage: 0 }; });
+      setState({ ...DEFAULT_STATE, setupDone: true, fiveRM: { ...setupRMs }, t1, t2, t3: { "Pull-ups": { weight: 0 }, "DB Row": { weight: 30 } }, startDate: new Date().toISOString() });
+    };
+
+    wrap.appendChild(h('div', { style: { maxWidth: '400px', width: '100%', backgroundColor: 'var(--bg2)', border: '1px solid var(--border2)', borderRadius: '12px', padding: '24px' } },
+      h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '2px' } },
+        h('h1', { style: { fontSize: '26px', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.1em', margin: 0 } }, 'GZCLP'),
+        h('span', { style: { fontSize: '11px', color: 'var(--text4)' } }, 'v2')
+      ),
+      h('p', { style: { fontSize: '13px', color: 'var(--text3)', margin: '0 0 4px' } }, 'Calculated starting weights'),
+      h('p', { style: { fontSize: '11px', color: 'var(--text4)', lineHeight: 1.5, margin: '0 0 18px' } },
+        'T1 ≈ 85% of 5RM (heavy triples). T2 ≈ 60% of 5RM (volume sets of 10). e1RM via Epley formula.'),
+      h('div', { style: { marginBottom: '16px' } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1fr', gap: '4px', marginBottom: '6px' } },
+          ...['Lift','5RM','e1RM','T1','T2'].map(t => h('div', { style: { fontSize: '10px', fontWeight: 600, color: 'var(--text4)', textAlign: 'center', letterSpacing: '0.06em' } }, t))
+        ),
+        ...rows
+      ),
+      h('div', { style: { display: 'flex', gap: '8px' } },
+        h('button', { className: 'btn-sec', onClick: () => { setupStep = 0; render(); } }, '← Adjust'),
+        h('button', { className: 'btn-primary', style: { flex: 1 }, onClick: finish }, 'Start Program')
+      )
+    ));
+  }
+  return wrap;
+}
+
+function renderWorkout() {
+  const wo = WORKOUTS[appState.workoutIndex % 4];
+  const t1I = appState.t1[wo.t1], t2I = appState.t2[wo.t2];
+  const t1S = T1_STAGES[t1I.stage], t2S = T2_STAGES[t2I.stage];
+  const t3W = appState.t3[wo.t3]?.weight || 0;
+
+  if (!sessionReps.t1R) sessionReps.t1R = appState.activeSession?.t1R || Array(t1S.sets).fill(null);
+  if (!sessionReps.t2R) sessionReps.t2R = appState.activeSession?.t2R || Array(t2S.sets).fill(null);
+  if (!sessionReps.t3R) sessionReps.t3R = appState.activeSession?.t3R || Array(3).fill(null);
+
+  const t1Tot = sessionReps.t1R.reduce((s, r) => s + (r || 0), 0);
+  const t2Tot = sessionReps.t2R.reduce((s, r) => s + (r || 0), 0);
+  const t1Pass = t1Tot >= t1S.minTotal && sessionReps.t1R.every(r => r !== null);
+  const t2Pass = t2Tot >= t2S.minTotal && sessionReps.t2R.every(r => r !== null);
+  const allDone = sessionReps.t1R.every(r => r !== null) && sessionReps.t2R.every(r => r !== null) && sessionReps.t3R.every(r => r !== null);
+  const t1Amrap = sessionReps.t1R[sessionReps.t1R.length - 1];
+  const t1e1RM = t1Amrap ? estimate1RM(t1I.weight, t1Amrap) : null;
+  const sc = [...sessionReps.t1R, ...sessionReps.t2R, ...sessionReps.t3R].filter(r => r !== null).length;
+  const st = sessionReps.t1R.length + sessionReps.t2R.length + sessionReps.t3R.length;
+
+  const finish = () => {
+    const result = {
+      date: new Date().toISOString(), workout: wo.id, workoutIndex: appState.workoutIndex,
+      t1: { lift: wo.t1, weight: t1I.weight, stage: t1I.stage, scheme: t1S.label, reps: [...sessionReps.t1R], total: t1Tot, pass: t1Pass, e1RM: t1e1RM },
+      t2: { lift: wo.t2, weight: t2I.weight, stage: t2I.stage, scheme: t2S.label, reps: [...sessionReps.t2R], total: t2Tot, pass: t2Pass },
+      t3: { lift: wo.t3, weight: t3W, reps: [...sessionReps.t3R], total: sessionReps.t3R.reduce((s, r) => s + (r || 0), 0) },
+    };
+    const s = { ...appState, history: [...appState.history, result], activeSession: null };
+    const t1L = result.t1.lift;
+    if (result.t1.pass) s.t1 = { ...s.t1, [t1L]: { ...s.t1[t1L], weight: s.t1[t1L].weight + INCREMENT[t1L] } };
+    else if (s.t1[t1L].stage < 2) s.t1 = { ...s.t1, [t1L]: { ...s.t1[t1L], stage: s.t1[t1L].stage + 1 } };
+    else s.t1 = { ...s.t1, [t1L]: { weight: roundTo5(s.t1[t1L].weight * 0.85), stage: 0 } };
+    const t2L = result.t2.lift;
+    if (result.t2.pass) s.t2 = { ...s.t2, [t2L]: { ...s.t2[t2L], weight: s.t2[t2L].weight + INCREMENT[t2L] } };
+    else if (s.t2[t2L].stage < 2) s.t2 = { ...s.t2, [t2L]: { ...s.t2[t2L], stage: s.t2[t2L].stage + 1 } };
+    else s.t2 = { ...s.t2, [t2L]: { weight: roundTo5(s.t2[t2L].weight * 0.85), stage: 0 } };
+    const t3L = result.t3.lift;
+    const t3A = result.t3.reps[result.t3.reps.length - 1] || 0;
+    if (t3A >= 25) s.t3 = { ...s.t3, [t3L]: { weight: (s.t3[t3L]?.weight || 0) + 5 } };
+    s.workoutIndex = appState.workoutIndex + 1;
+    sessionReps = { t1R: null, t2R: null, t3R: null };
+    confirmingFinish = false;
+    setState(s);
+    setView("home");
+  };
+
+  const page = h('div', { className: 'page' },
+    h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '20px 0 14px', borderBottom: '1px solid var(--border)', marginBottom: '16px' } },
+      h('button', { className: 'btn-back', onClick: () => setView("home") }, '←'),
+      h('div', { style: { flex: 1 } },
+        h('h2', { style: { fontSize: '18px', fontWeight: 800, color: 'var(--text)', margin: 0 } }, 'Workout ' + wo.id),
+        h('p', { style: { fontSize: '11px', color: 'var(--text4)', margin: '2px 0 0' } }, fmtDate(new Date()) + ' · #' + (appState.workoutIndex + 1))
+      ),
+      h('span', { style: { fontSize: '11px', color: 'var(--text4)' } }, sc + '/' + st + ' sets')
+    ),
+    buildExBlock('t1', 'T1', wo.t1, t1S.label, t1I.weight, sessionReps.t1R, t1I, 'var(--blue)'),
+    buildExBlock('t2', 'T2', wo.t2, t2S.label, t2I.weight, sessionReps.t2R, t2I, 'var(--green)'),
+    buildExBlock('t3', 'T3', wo.t3, wo.t3 === 'Pull-ups' ? '3×max' : '3×15+', t3W, sessionReps.t3R, null, 'var(--orange)')
+  );
+
+  if (allDone) {
+    const rb = h('div', { className: 'result-box' },
+      h('div', { style: { fontSize: '13px', fontWeight: 600, marginBottom: '4px', color: t1Pass ? 'var(--green)' : 'var(--red)' } },
+        'T1 ' + wo.t1 + ': ' + t1Tot + ' reps ' + (t1Pass ? '✓ Pass' : '✗ Fail (need ' + t1S.minTotal + ')')),
+    );
+    if (t1e1RM) {
+      const e1rmDiv = h('div', { style: { fontSize: '12px', color: 'var(--purple)', marginBottom: '6px' } });
+      e1rmDiv.innerHTML = `e1RM from AMRAP: <strong>${t1e1RM} lbs</strong>`;
+      if (appState.fiveRM[wo.t1] > 0) {
+        const sp = h('span', { style: { fontSize: '10px', color: 'var(--text4)' } }, ' (initial: ' + estimate1RM(appState.fiveRM[wo.t1], 5) + ')');
+        e1rmDiv.appendChild(sp);
+      }
+      rb.appendChild(e1rmDiv);
+    }
+    rb.appendChild(h('div', { style: { fontSize: '13px', fontWeight: 600, marginBottom: '4px', color: t2Pass ? 'var(--green)' : 'var(--red)' } },
+      'T2 ' + wo.t2 + ': ' + t2Tot + ' reps ' + (t2Pass ? '✓ Pass' : '✗ Fail (need ' + t2S.minTotal + ')')));
+    if (!t1Pass) rb.appendChild(h('p', { style: { fontSize: '11px', color: 'var(--text3)', margin: '2px 0 8px', lineHeight: 1.5 } },
+      t1I.stage < 2 ? '→ Next: ' + T1_STAGES[t1I.stage + 1].label + ' at ' + t1I.weight + ' lbs' : '→ Reset to ' + roundTo5(t1I.weight * 0.85) + ' lbs at 5×3+'));
+    if (!t2Pass) rb.appendChild(h('p', { style: { fontSize: '11px', color: 'var(--text3)', margin: '2px 0 8px', lineHeight: 1.5 } },
+      t2I.stage < 2 ? '→ Next: ' + T2_STAGES[t2I.stage + 1].label + ' at ' + t2I.weight + ' lbs' : '→ Reset to ' + roundTo5(t2I.weight * 0.85) + ' lbs at 3×10'));
+
+    if (confirmingFinish) {
+      rb.appendChild(h('p', { style: { fontSize: '12px', color: 'var(--gold)', marginBottom: '8px', fontWeight: 600 } }, 'Save workout and advance to next session?'));
+      rb.appendChild(h('button', { className: 'btn-primary', onClick: finish }, 'Confirm & Save'));
+      rb.appendChild(h('button', { className: 'btn-sec', style: { marginTop: '6px', width: '100%' }, onClick: () => { confirmingFinish = false; render(); } }, 'Cancel'));
+    } else {
+      rb.appendChild(h('button', { className: 'btn-primary', onClick: () => { confirmingFinish = true; render(); } }, 'Finish Workout'));
+    }
+    page.appendChild(rb);
+  }
+
+  const popup = renderPopup();
+  if (popup) page.appendChild(popup);
+
+  return page;
+}
+
+function renderSchedule() {
+  const dates = appState.startDate ? generateSchedule(appState.startDate, 48) : [];
+
+  const page = h('div', { className: 'page' },
+    h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '20px 0 14px', borderBottom: '1px solid var(--border)', marginBottom: '16px' } },
+      h('button', { className: 'btn-back', onClick: () => setView("home") }, '←'),
+      h('h2', { style: { fontSize: '18px', fontWeight: 800, color: 'var(--text)', margin: 0 } }, 'Schedule')
+    )
+  );
+
+  const list = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } });
+  let currentEl = null;
+
+  dates.forEach((date, i) => {
+    const wo = WORKOUTS[i % 4];
+    const hist = appState.history.find(h => h.workoutIndex === i);
+    const isCurrent = i === appState.workoutIndex;
+    const weekNum = Math.floor(i / 3) + 1;
+    const isFirstInWeek = i % 3 === 0;
+
+    if (isFirstInWeek) {
+      list.appendChild(h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--text4)', letterSpacing: '0.1em', textTransform: 'uppercase', padding: '12px 0 4px', borderTop: i > 0 ? '1px solid var(--border)' : 'none', marginTop: i > 0 ? '8px' : 0 } }, 'Week ' + weekNum));
+    }
+
+    const t1Scheme = hist ? hist.t1.scheme : T1_STAGES[appState.t1[wo.t1].stage].label;
+    const t2Scheme = hist ? hist.t2.scheme : T2_STAGES[appState.t2[wo.t2].stage].label;
+    const t1Weight = hist ? hist.t1.weight : appState.t1[wo.t1].weight;
+    const t2Weight = hist ? hist.t2.weight : appState.t2[wo.t2].weight;
+    const t3Weight = hist ? hist.t3.weight : (appState.t3[wo.t3]?.weight || 0);
+    const t3Scheme = wo.t3 === "Pull-ups" ? "3×max" : "3×15+";
+
+    const card = h('div', { style: { backgroundColor: isCurrent ? '#1a2233' : 'var(--bg)', border: '1px solid ' + (isCurrent ? 'var(--gold)' : 'var(--border)'), borderRadius: '10px', padding: '12px 14px' } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+          h('span', { style: { fontSize: '10px', fontWeight: 600, color: 'var(--text4)' } }, '#' + (i + 1)),
+          h('span', { style: { fontSize: '13px', fontWeight: 700, color: 'var(--gold)' } }, wo.id),
+          h('span', { style: { fontSize: '12px', fontWeight: 600, color: '#c9d1d9' } }, fmtDateLong(date))
+        ),
+        isCurrent ? h('span', { className: 'next-badge' }, 'NEXT') : null,
+        hist ? h('div', { style: { display: 'flex', gap: '4px' } },
+          hist.t1.pass && hist.t2.pass
+            ? h('span', { style: { fontSize: '9px', fontWeight: 600, color: 'var(--green)', backgroundColor: 'rgba(86,167,100,0.12)', padding: '1px 6px', borderRadius: '3px' } }, 'ALL PASS')
+            : h('span', null,
+                !hist.t1.pass ? h('span', { className: 'fail-dot' }, 'T1 fail') : null,
+                !hist.t2.pass ? h('span', { className: 'fail-dot' }, 'T2 fail') : null
+              )
+        ) : null
+      )
+    );
+
+    [
+      { tier: "T1", color: "var(--blue)", lift: wo.t1, scheme: t1Scheme, weight: t1Weight, ht: hist?.t1 },
+      { tier: "T2", color: "var(--green)", lift: wo.t2, scheme: t2Scheme, weight: t2Weight, ht: hist?.t2 },
+      { tier: "T3", color: "var(--orange)", lift: wo.t3, scheme: t3Scheme, weight: t3Weight, ht: hist?.t3 },
+    ].forEach(({ tier, color, lift, scheme, weight, ht }) => {
+      const row = h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0' } },
+        h('span', { className: 'badge', style: { backgroundColor: color, width: '24px', fontSize: '9px' } }, tier),
+        h('span', { style: { fontSize: '12px', fontWeight: 600, color: 'var(--text)', width: '76px', flexShrink: 0 } }, lift),
+        h('span', { style: { fontSize: '11px', color: 'var(--text3)', width: '48px', flexShrink: 0 } }, scheme),
+        h('span', { style: { fontSize: '12px', fontWeight: 700, color: 'var(--gold)', width: '52px', flexShrink: 0 } }, weight === 0 ? 'BW' : String(weight)),
+      );
+      if (ht && tier !== 'T3') row.appendChild(h('span', { style: { fontSize: '10px', fontWeight: 600, color: ht.pass ? 'var(--green)' : 'var(--red)' } }, ht.total + 'r ' + (ht.pass ? '✓' : '✗')));
+      if (ht && tier === 'T3') row.appendChild(h('span', { style: { fontSize: '10px', color: 'var(--text3)' } }, ht.total + 'r'));
+      card.appendChild(row);
+    });
+
+    if (hist?.t1?.e1RM) {
+      card.appendChild(h('div', { style: { fontSize: '10px', color: 'var(--purple)', marginTop: '6px', paddingTop: '6px', borderTop: '1px solid var(--border)' } },
+        'e1RM ' + hist.t1.lift + ': ' + hist.t1.e1RM + ' lbs'));
+    }
+
+    if (isCurrent) currentEl = card;
+    list.appendChild(card);
+  });
+
+  page.appendChild(list);
+
+  // Scroll to current after render
+  setTimeout(() => { if (currentEl) currentEl.scrollIntoView({ block: 'center' }); }, 50);
+
+  return page;
+}
+
+function renderHome() {
+  const wo = WORKOUTS[appState.workoutIndex % 4];
+  const t1 = appState.t1[wo.t1], t2 = appState.t2[wo.t2];
+  const t1S = T1_STAGES[t1.stage], t2S = T2_STAGES[t2.stage];
+  const t3W = appState.t3[wo.t3]?.weight || 0;
+  const hasSession = appState.activeSession && (appState.activeSession.t1R || appState.activeSession.t2R || appState.activeSession.t3R);
+  const sp = hasSession ? [...(appState.activeSession.t1R || []), ...(appState.activeSession.t2R || []), ...(appState.activeSession.t3R || [])].filter(r => r !== null).length : 0;
+
+  const page = h('div', { className: 'page' },
+    h('header', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 0 12px', borderBottom: '1px solid var(--border)', marginBottom: '16px' } },
+      h('h1', { style: { fontSize: '20px', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.1em', margin: 0 } }, 'GZCLP'),
+      h('button', { className: 'btn-sec', style: { padding: '6px 14px', fontSize: '12px' }, onClick: () => setView("schedule") }, 'Schedule')
+    )
+  );
+
+  // Next workout card
+  const nc = h('div', { className: 'next-card' },
+    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' } },
+      h('span', { className: 'next-badge' }, hasSession ? 'IN PROGRESS' : 'NEXT UP'),
+      h('span', { style: { fontSize: '12px', color: 'var(--text4)' } }, '#' + (appState.workoutIndex + 1))
+    ),
+    h('h2', { style: { fontSize: '26px', fontWeight: 800, color: 'var(--text)', margin: '2px 0 14px' } }, wo.id)
+  );
+
+  [
+    { tier: 'T1', color: 'var(--blue)', lift: wo.t1, detail: t1S.label + ' @ ' + t1.weight + ' lbs' },
+    { tier: 'T2', color: 'var(--green)', lift: wo.t2, detail: t2S.label + ' @ ' + t2.weight + ' lbs' },
+    { tier: 'T3', color: 'var(--orange)', lift: wo.t3, detail: (wo.t3 === 'Pull-ups' ? '3×max' : '3×15+') + ' @ ' + (t3W === 0 ? 'BW' : t3W + ' lbs') },
+  ].forEach(({ tier, color, lift, detail }) => {
+    nc.appendChild(h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
+      h('span', { className: 'badge', style: { backgroundColor: color, width: '26px' } }, tier),
+      h('span', { style: { fontSize: '14px', fontWeight: 600, color: 'var(--text)', flex: 1 } }, lift),
+      h('span', { style: { fontSize: '12px', color: 'var(--text3)' } }, detail)
+    ));
+  });
+
+  if (hasSession) {
+    nc.appendChild(h('div', { style: { marginTop: '18px' } },
+      h('div', { style: { fontSize: '11px', color: 'var(--gold)', marginBottom: '8px' } }, sp + ' sets logged — pick up where you left off'),
+      h('button', { className: 'btn-primary', onClick: () => {
+        sessionReps = { t1R: appState.activeSession.t1R, t2R: appState.activeSession.t2R, t3R: appState.activeSession.t3R };
+        setView("workout");
+      }}, 'Resume Workout'),
+      h('button', { className: 'btn-sec', style: { marginTop: '6px', width: '100%', fontSize: '11px' }, onClick: () => {
+        if (confirm('Discard this workout in progress?')) {
+          sessionReps = { t1R: null, t2R: null, t3R: null };
+          setState({ ...appState, activeSession: null });
+        }
+      }}, 'Discard & Start Over')
+    ));
+  } else {
+    nc.appendChild(h('button', { className: 'btn-primary', style: { marginTop: '18px' }, onClick: () => {
+      sessionReps = { t1R: null, t2R: null, t3R: null };
+      appState.activeSession = { t1R: null, t2R: null, t3R: null };
+      saveState(appState);
+      setView("workout");
+    }}, 'Start Workout'));
+  }
+  page.appendChild(nc);
+
+  // Current weights
+  if (appState.history.length > 0) {
+    const cw = h('div', { style: { marginBottom: '16px' } },
+      h('h3', { className: 'sec-title' }, 'CURRENT T1 WEIGHTS'));
+    const grid = h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } });
+    LIFTS.forEach(lift => {
+      const t = appState.t1[lift];
+      const entries = appState.history.filter(h => h.t1.lift === lift).slice(-6);
+      const card = h('div', { style: { backgroundColor: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px' } },
+        h('div', { style: { fontSize: '10px', fontWeight: 600, color: 'var(--text3)' } }, lift),
+        h('div', { style: { fontSize: '20px', fontWeight: 800, color: 'var(--gold)' } }, String(t.weight)),
+        h('div', { style: { fontSize: '10px', color: 'var(--text4)', marginBottom: '4px' } }, T1_STAGES[t.stage].label)
+      );
+      if (entries.length > 0) {
+        const pills = h('div', { style: { display: 'flex', gap: '3px', flexWrap: 'wrap' } });
+        entries.forEach(e => {
+          pills.appendChild(h('span', { style: { fontSize: '8px', fontWeight: 600, color: '#fff', borderRadius: '3px', padding: '1px 4px', backgroundColor: e.t1.pass ? 'var(--green)' : 'var(--red)' } }, String(e.t1.weight)));
+        });
+        card.appendChild(pills);
+      }
+      grid.appendChild(card);
+    });
+    cw.appendChild(grid);
+    page.appendChild(cw);
+  }
+
+  // Recent history
+  if (appState.history.length > 0) {
+    const rh = h('div', { style: { marginBottom: '24px' } }, h('h3', { className: 'sec-title' }, 'RECENT'));
+    [...appState.history].reverse().slice(0, 6).forEach(hi => {
+      rh.appendChild(h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px', marginBottom: '5px' } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+          h('span', { style: { fontSize: '13px', fontWeight: 700, color: 'var(--text)' } }, hi.workout),
+          h('span', { style: { fontSize: '11px', color: 'var(--text4)' } }, fmtDate(hi.date))
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' } },
+          h('span', { style: { color: hi.t1.pass ? 'var(--green)' : 'var(--red)', fontSize: '12px', fontWeight: 600 } }, hi.t1.lift + ' ' + hi.t1.weight + ' ' + (hi.t1.pass ? '✓' : '✗')),
+          h('span', { style: { color: hi.t2.pass ? 'var(--green)' : 'var(--red)', fontSize: '12px', fontWeight: 600 } }, hi.t2.lift + ' ' + hi.t2.weight + ' ' + (hi.t2.pass ? '✓' : '✗'))
+        )
+      ));
+    });
+    page.appendChild(rh);
+  }
+
+  // 5RM Progression at bottom
+  page.appendChild(buildFiveRMTrends());
+
+  // Reset
+  page.appendChild(h('div', { style: { padding: '20px 0', borderTop: '1px solid var(--border)' } },
+    h('button', { style: { padding: '7px 14px', backgroundColor: 'transparent', color: '#f85149', border: '1px solid rgba(248,81,73,0.19)', borderRadius: '6px', fontSize: '11px', fontFamily: 'var(--ff)', cursor: 'pointer' },
+      onClick: () => { if (confirm('Reset all data?')) { setupStep = 0; sessionReps = { t1R: null, t2R: null, t3R: null }; setState({ ...DEFAULT_STATE }); } }
+    }, 'Reset All Data')
+  ));
+
+  return page;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if (!appState || !appState.setupDone) {
+    app.appendChild(renderSetup());
+  } else if (currentView === 'workout') {
+    app.appendChild(renderWorkout());
+    // Focus popup input if open
+    setTimeout(() => {
+      const pi = document.getElementById('popup-input');
+      if (pi) pi.focus();
+    }, 50);
+  } else if (currentView === 'schedule') {
+    app.appendChild(renderSchedule());
+  } else {
+    app.appendChild(renderHome());
+  }
+}
+
+// ── Init ────────────────────────────────────────────────────
+appState = loadState() || { ...DEFAULT_STATE };
+if (appState.activeSession) currentView = 'workout';
+render();
+</script>
+</body>
+</html>
